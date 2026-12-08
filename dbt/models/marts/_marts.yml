@@ -1,0 +1,13 @@
+models:
+  - name: fct_speed_tests
+    columns:
+      - name: open_test_uuid
+        data_tests: [unique, not_null]
+      - name: asn
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_networks'), field: asn}
+      - name: state_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_federal_states'), field: state_key}

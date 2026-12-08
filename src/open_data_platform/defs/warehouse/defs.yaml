@@ -1,0 +1,13 @@
+type: dagster_dbt.DbtProjectComponent
+template_vars_module: open_data_platform.defs.speed_tests
+
+attributes:
+  project:
+    project_dir: "{{ project_root }}/dbt"
+    # Unset uses dbt/target; the dev overlay points it outside the read-only source mount.
+    target_path: "{{ env.DBT_TARGET_PATH }}"
+  cli_args:
+    - build
+    - --vars:
+        month: "{{ partition_key }}"
+  translation: "{{ spec.replace_attributes(partitions_def=monthly_partitions) if 'monthly' in node.tags else spec }}"

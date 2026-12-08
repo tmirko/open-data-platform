@@ -1,6 +1,15 @@
 services:
   code-location:
-    # code-server reloads definitions from the mounted source on "Reload" in the UI.
+    # code-server reloads definitions from the mounted source on "Reload" in the UI;
+    # dev mode makes the dbt component re-parse the project on each reload.
     command: [pixi, run, dagster, code-server, start, -h, 0.0.0.0, -p, '4000', -m, open_data_platform.definitions]
+    environment:
+      DAGSTER_IS_DEV_CLI: '1'
+      # The parse writes its manifest here, as the source mounts are read-only.
+      DBT_TARGET_PATH: /tmp/dbt-target
     volumes:
       - ./src:/app/src:ro
+      - ./dbt:/app/dbt:ro
+    tmpfs:
+      # Writable parse state; the mountpoint is committed since a read-only mount cannot create it.
+      - /app/src/open_data_platform/defs/.local_defs_state:mode=1777

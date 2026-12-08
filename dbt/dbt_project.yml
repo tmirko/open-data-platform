@@ -1,0 +1,14 @@
+name: open_data_platform
+version: "1.0"
+profile: open_data_platform
+
+seeds:
+  open_data_platform:
+    dim_networks:
+      +column_types: {asn: bigint, network_operator: varchar}
+    dim_federal_states:
+      +column_types: {state_key: integer, federal_state: varchar}
+
+flags:
+  # Skip a test touching models not being built (or upstream of them), e.g. fact tests when building just the seeds.
+  indirect_selection: buildable

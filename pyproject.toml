@@ -16,6 +16,9 @@ dagster-webserver = ">=1.13.32,<1.14"
 dagster-dg-cli = ">=1.13.32,<1.14"
 # conda-forge publishes dagster-postgres with a version epoch (1!0.29.x), so the range needs it too.
 dagster-postgres = ">=1!0.29.32,<1!0.30"
+dagster-dbt = ">=1!0.29.32,<1!0.30"
+dbt-core = ">=1.12,<1.13"
+dbt-duckdb = ">=1.11,<1.12"
 
 [tool.pixi.activation.env]
 PYTHONPATH = "$PIXI_PROJECT_ROOT/src"

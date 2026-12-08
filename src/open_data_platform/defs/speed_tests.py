@@ -43,10 +43,16 @@ def load_month(warehouse: str, csv_path: Path, month: date) -> int:
     return rows
 
 
-@dg.asset(
-    key_prefix="raw",
-    partitions_def=dg.MonthlyPartitionsDefinition(start_date="2024-01", fmt="%Y-%m"),
-)
+MONTHLY = dg.MonthlyPartitionsDefinition(start_date="2024-01", fmt="%Y-%m")
+
+
+@dg.template_var
+def monthly_partitions() -> dg.PartitionsDefinition:
+    """The months of RTR-Netztest exports, for dbt models tagged `monthly`."""
+    return MONTHLY
+
+
+@dg.asset(key_prefix="raw", partitions_def=MONTHLY)
 def speed_tests(context: dg.AssetExecutionContext) -> dg.MaterializeResult:
     """Every RTR-Netztest speed test of the month, as published in the monthly open-data export."""
     month = context.partition_key
