@@ -1,7 +1,7 @@
 # Austrian mobile & broadband quality
 
-How fast Austrian mobile (and later fixed) internet is per provider, federal
-state and quarter, measured by crowdsourced RTR-Netztest speed tests.
+How fast Austrian mobile (and later fixed) internet is per network operator,
+federal state and month, measured by crowdsourced RTR-Netztest speed tests.
 
 ## Speed tests
 
@@ -18,6 +18,9 @@ _Avoid_: Wired test, home test
 
 **Implausible test**:
 A speed test RTR flags as unreliable.
+
+**Demo SIM**:
+A SIM on code 232-09 ("PWS-Demo"), used by an apparent A1 lab setup rather than by real customers.
 
 ## Providers
 
@@ -37,11 +40,15 @@ _Avoid_: ISP
 The network operator whose infrastructure a mobile or fixed provider's customers actually use; a network operator is its own host network.
 _Avoid_: Parent network, underlying network
 
+**Carrying network**:
+The network operator whose core network carried a speed test's traffic; the network a mobile test is attributed to. Usually equals the antennas used, except during national roaming.
+_Avoid_: Serving network, connected network
+
 ## Geography and time
 
 **Federal state**:
 One of Austria's nine Bundesländer, with Vienna counted as its own state.
 _Avoid_: Region, Bundesland, province
 
-**Quarter**:
-A calendar quarter (e.g. 2024Q1); the reporting period for all results.
+**Month**:
+A calendar month (e.g. 2024-01); the reporting period for all results.
