@@ -87,7 +87,8 @@ services:
     volumes:
       - platform-state:/var/lib/platform:ro
     # conda-forge's duckdb-cli cannot autoinstall extensions, so install ui explicitly.
-    command: [pixi, run, duckdb, -readonly, -cmd, install ui from core, -ui, /var/lib/platform/warehouse.duckdb]
+    # Attach read-only rather than -readonly: that flag also blocks the UI's own state database.
+    command: [sh, -c, 'exec pixi run duckdb -cmd "install ui from core" -cmd "attach ''$$WAREHOUSE_PATH'' as warehouse (read_only); use warehouse" -ui']
 
 networks:
   backend:

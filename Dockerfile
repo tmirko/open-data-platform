@@ -8,7 +8,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
     && chown -R platform:platform /app /var/lib/platform /opt/dagster
 WORKDIR /app
 USER platform
-ENV HOME=/home/platform
+ENV HOME=/home/platform \
+    WAREHOUSE_PATH=/var/lib/platform/warehouse.duckdb
 COPY --chown=platform:platform pyproject.toml pixi.lock ./
 RUN pixi install --locked && rm -rf /home/platform/.cache
 COPY --chown=platform:platform src ./src
