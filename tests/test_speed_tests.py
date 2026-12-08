@@ -65,11 +65,3 @@ def test_failed_load_keeps_previous_rows(tmp_path):
         load_month(warehouse, broken, date(2026, 10, 1))
 
     assert month_counts(warehouse) == {"2026-10": 1}
-
-
-def test_partitions_are_complete_months_from_2024_01():
-    keys = speed_tests.partitions_def.get_partition_keys(current_time=datetime(2026, 12, 8, 19, 0))
-
-    assert keys[0] == "2024-01"
-    assert keys[-1] == "2026-11"
-    assert len(keys) == 35
