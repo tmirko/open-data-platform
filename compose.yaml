@@ -1,0 +1,99 @@
+name: open-data-platform
+
+x-application: &application
+  image: open-data-platform:local
+  build: .
+  init: true
+  restart: unless-stopped
+  environment:
+    DAGSTER_HOME: /opt/dagster
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+  volumes:
+    - platform-state:/var/lib/platform
+  networks:
+    - backend
+    - application
+
+services:
+  postgres:
+    image: postgres:19-trixie
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dagster
+      POSTGRES_DB: dagster
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    networks:
+      - backend
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U dagster -d dagster']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    stop_grace_period: 1m
+
+  code-location:
+    <<: *application
+    command: [pixi, run, dagster, api, grpc, -h, 0.0.0.0, -p, '4000', -m, open_data_platform.definitions]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, pixi, run, dagster, api, grpc-health-check, -h, localhost, -p, '4000']
+      interval: 10s
+      timeout: 10s
+      start_period: 30s
+      retries: 12
+
+  webserver:
+    <<: *application
+    command: [pixi, run, dagster-webserver, -h, 0.0.0.0, -p, '3000', -w, /opt/dagster/workspace.yaml]
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      code-location:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, pixi, run, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:3000/server_info', timeout=5)"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+  daemon:
+    <<: *application
+    command: [pixi, run, dagster-daemon, run, -w, /opt/dagster/workspace.yaml]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      code-location:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, pixi, run, dagster-daemon, liveness-check]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 5
+
+  duckdb-ui:
+    image: open-data-platform:local
+    build: .
+    profiles: [explore]
+    init: true
+    # The UI server binds loopback only (no bind-address setting); host networking exposes it.
+    network_mode: host
+    volumes:
+      - platform-state:/var/lib/platform:ro
+    # conda-forge's duckdb-cli cannot autoinstall extensions, so install ui explicitly.
+    command: [pixi, run, duckdb, -readonly, -cmd, install ui from core, -ui, /var/lib/platform/warehouse.duckdb]
+
+networks:
+  backend:
+    internal: true
+  application:
+
+volumes:
+  postgres-data:
+  platform-state:

@@ -1,0 +1,47 @@
+# Austrian mobile & broadband quality
+
+How fast Austrian mobile (and later fixed) internet is per provider, federal
+state and quarter, measured by crowdsourced RTR-Netztest speed tests.
+
+## Speed tests
+
+**Speed test**:
+One crowdsourced RTR-Netztest run of download, upload and ping from a single device at a single time and place.
+_Avoid_: Measurement, sample, record
+
+**5G test**:
+A speed test whose connection used 5G mobile technology.
+
+**Fixed-broadband test**:
+A speed test over a fixed line (LAN, WLAN, Ethernet).
+_Avoid_: Wired test, home test
+
+**Implausible test**:
+A speed test RTR flags as unreliable.
+
+## Providers
+
+**Network operator**:
+One of the three companies running a national mobile network in Austria: A1, Magenta, Drei.
+_Avoid_: MNO, carrier
+
+**Mobile provider**:
+The company that issued the SIM card used in a speed test, including discount brands and virtual operators.
+_Avoid_: Carrier, brand, MVNO
+
+**Fixed provider**:
+The retail internet provider of a fixed-broadband test.
+_Avoid_: ISP
+
+**Host network**:
+The network operator whose infrastructure a mobile or fixed provider's customers actually use; a network operator is its own host network.
+_Avoid_: Parent network, underlying network
+
+## Geography and time
+
+**Federal state**:
+One of Austria's nine Bundesländer, with Vienna counted as its own state.
+_Avoid_: Region, Bundesland, province
+
+**Quarter**:
+A calendar quarter (e.g. 2024Q1); the reporting period for all results.

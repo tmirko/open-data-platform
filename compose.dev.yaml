@@ -1,0 +1,6 @@
+services:
+  code-location:
+    # code-server reloads definitions from the mounted source on "Reload" in the UI.
+    command: [pixi, run, dagster, code-server, start, -h, 0.0.0.0, -p, '4000', -m, open_data_platform.definitions]
+    volumes:
+      - ./src:/app/src:ro

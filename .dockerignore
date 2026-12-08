@@ -1,0 +1,4 @@
+.git
+.pixi
+**/__pycache__
+.env
