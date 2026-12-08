@@ -25,12 +25,12 @@ def dbt_build(tmp_path, month):
     assert result.success, result.exception
 
 
-def fact(warehouse, columns="*"):
+def fact(warehouse, columns):
     with duckdb.connect(warehouse) as con:  # dbt-duckdb keeps an in-process read-write connection open
         return con.sql(f"select {columns} from fct_speed_tests order by open_test_uuid").fetchall()
 
 
-def test_fact_keeps_only_austrian_plausible_mobile_tests_of_mapped_networks(tmp_path, warehouse):
+def test_fact_keeps_only_austrian_plausible_mobile_tests_of_mapped_network_operators(tmp_path, warehouse):
     csv = write_csv(
         tmp_path / "2026-10.csv",
         "P1,A1-5G,2026-10-01 00:00:24,5G,90001,AT,500000,50000,12.5,232-01,8447,false,Android",
