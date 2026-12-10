@@ -1,4 +1,5 @@
 {{ config(materialized='incremental', incremental_strategy='delete+insert', unique_key='month', tags=['monthly']) }}
+-- Test count and median 5G download, upload and ping per network operator, federal state and month.
 select
     f.month,
     n.network_operator,
