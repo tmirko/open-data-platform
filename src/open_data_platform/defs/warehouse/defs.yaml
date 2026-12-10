@@ -1,5 +1,5 @@
 type: dagster_dbt.DbtProjectComponent
-template_vars_module: open_data_platform.defs.speed_tests
+template_vars_module: .template_vars
 
 attributes:
   project:

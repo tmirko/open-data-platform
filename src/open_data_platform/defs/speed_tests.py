@@ -9,6 +9,8 @@ from pathlib import Path
 import dagster as dg
 import duckdb
 
+from open_data_platform.defs.warehouse.template_vars import MONTHLY
+
 EXPORT_URL = "https://www.netztest.at/RMBTStatisticServer/export/{name}.zip"
 
 COLUMNS = {
@@ -41,15 +43,6 @@ def load_month(warehouse: str, csv_path: Path, month: date) -> int:
         ).fetchone()[0]
         con.execute("commit")
     return rows
-
-
-MONTHLY = dg.MonthlyPartitionsDefinition(start_date="2024-01", fmt="%Y-%m")
-
-
-@dg.template_var
-def monthly_partitions() -> dg.PartitionsDefinition:
-    """The months of RTR-Netztest exports, for dbt models tagged `monthly`."""
-    return MONTHLY
 
 
 @dg.asset(key_prefix="raw", partitions_def=MONTHLY)

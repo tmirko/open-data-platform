@@ -1,0 +1,9 @@
+version: 2
+
+seeds:
+  - name: dim_networks
+    config:
+      column_types: {asn: bigint, network_operator: varchar}
+  - name: dim_federal_states
+    config:
+      column_types: {state_key: integer, federal_state: varchar}
