@@ -5,7 +5,10 @@ select
     date_trunc('month', time_utc)::date as month,
     cat_technology,
     asn,
+    gkz,
     gkz // 10000 as state_key,
+    sim_mcc_mnc,
+    model as device_model,
     download_kbit / 1000 as download_mbit,
     upload_kbit / 1000 as upload_mbit,
     ping_ms

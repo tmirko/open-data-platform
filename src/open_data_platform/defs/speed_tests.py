@@ -25,6 +25,7 @@ COLUMNS = {
     "sim_mcc_mnc": "VARCHAR",
     "asn": "BIGINT",
     "implausible": "BOOLEAN",
+    "model": "VARCHAR",
 }
 
 

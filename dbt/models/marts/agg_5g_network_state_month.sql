@@ -11,5 +11,6 @@ select
 from {{ ref('fct_speed_tests') }} as f
 join {{ ref('dim_networks') }} as n using (asn)
 where f.cat_technology = '5G'
+    and not f.exceeds_burst_cap
     and f.month = '{{ var("month") }}-01'::date
 group by all
