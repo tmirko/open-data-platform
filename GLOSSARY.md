@@ -23,8 +23,12 @@ A speed test RTR flags as unreliable.
 A SIM on code 232-09 ("PWS-Demo"), used by an apparent A1 lab setup rather than by real customers.
 
 **Test burst**:
-More than 10 speed tests of one technology from one device on one UTC day, e.g. from an automated rig, drive test or campaign. Only a burst's first 10 tests count towards results.
+More than 10 speed tests of one technology from one device group on one UTC day, e.g. from an automated rig, drive test or campaign. Only a burst's first 10 tests count towards results.
 _Avoid_: Loop, spam
+
+**Device group**:
+All speed tests from one municipality, SIM code, ASN and device model; the closest stand-in for a single device, since the export has no stable device identifier. Can merge several real users of the same model in one place.
+_Avoid_: Device
 
 ## Providers
 
