@@ -58,5 +58,9 @@ _Avoid_: Serving network, connected network
 One of Austria's nine Bundesländer, with Vienna counted as its own state.
 _Avoid_: Region, Bundesland, province
 
+**Low-count cell**:
+A network operator × federal state × month cell of the 5G aggregate with fewer than 100 5G tests. It stays in the aggregate but is flagged, because its median is too imprecise to compare.
+_Avoid_: Small cell, sparse cell
+
 **Month**:
 A calendar month (e.g. 2024-01); the reporting period for all results.
