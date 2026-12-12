@@ -59,8 +59,22 @@ One of Austria's nine Bundesländer, with Vienna counted as its own state.
 _Avoid_: Region, Bundesland, province
 
 **Low-count cell**:
-A network operator × federal state × month cell of the 5G aggregate with fewer than 100 5G tests. It stays in the aggregate but is flagged, because its median is too imprecise to compare.
+A network operator × federal state × month (or reporting range) cell with fewer than 100 5G tests. It stays in the results but is flagged, because its median is too imprecise to compare.
 _Avoid_: Small cell, sparse cell
 
 **Month**:
-A calendar month (e.g. 2024-01); the reporting period for all results.
+A calendar month (e.g. 2024-01); the smallest reporting period.
+
+**Reporting range**:
+A run of one or more consecutive whole months that a result covers, e.g. a single month, a calendar year or all time. Its medians come from all its 5G tests together, never from combining monthly medians.
+_Avoid_: Period, time unit
+
+## Results
+
+**Fastest network**:
+The network operator with the highest median 5G download in a federal state over a reporting range.
+_Avoid_: Fastest provider, winner, best network
+
+**Undecided state**:
+A federal state with no fastest network for a reporting range, because at least one network operator's cell there is a low-count cell.
+_Avoid_: Tie, no data
