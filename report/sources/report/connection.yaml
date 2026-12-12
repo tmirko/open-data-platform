@@ -1,0 +1,4 @@
+name: report
+type: duckdb
+options:
+  filename: ":memory:"

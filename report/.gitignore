@@ -1,0 +1,10 @@
+.evidence/template
+.evidence/meta
+.svelte-kit
+build
+node_modules
+static/data
+*.options.yaml
+.env
+# The Dagster report_data export, copied out of the stack by `pixi run report`.
+report_data.parquet

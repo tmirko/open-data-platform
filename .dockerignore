@@ -5,3 +5,4 @@
 dbt/target
 dbt/logs
 **/.local_defs_state
+report

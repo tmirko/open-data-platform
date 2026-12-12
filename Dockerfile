@@ -9,7 +9,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 WORKDIR /app
 USER platform
 ENV HOME=/home/platform \
-    WAREHOUSE_PATH=/var/lib/platform/warehouse.duckdb
+    WAREHOUSE_PATH=/var/lib/platform/warehouse.duckdb \
+    REPORT_DATA_PATH=/var/lib/platform/report_data.parquet
 COPY --chown=platform:platform pyproject.toml pixi.lock ./
 RUN pixi install --locked && rm -rf /home/platform/.cache
 COPY --chown=platform:platform dbt ./dbt

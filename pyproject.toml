@@ -19,6 +19,13 @@ dagster-postgres = ">=1!0.29.32,<1!0.30"
 dagster-dbt = ">=1!0.29.32,<1!0.30"
 dbt-core = ">=1.12,<1.13"
 dbt-duckdb = ">=1.11,<1.12"
+nodejs = ">=22,<23"
+pytest-playwright = ">=0.10.0,<0.11"
+# Must match the playwright driver, which nodejs 22 holds at 1.60.
+playwright-python = "1.60.*"
+# Shared libraries Playwright's Chromium needs that a bare WSL/Debian lacks.
+libgbm = ">=1.1.2,<2"
+alsa-lib = ">=1.2.16.1,<2"
 
 [tool.pixi.activation.env]
 PYTHONPATH = "$PIXI_PROJECT_ROOT/src"
@@ -27,6 +34,10 @@ PYTHONPATH = "$PIXI_PROJECT_ROOT/src"
 up = { cmd = "docker compose up -d --build --wait", description = "Build and start the stack" }
 dev = { cmd = "docker compose -f compose.yaml -f compose.dev.yaml up -d --build --wait", description = "Start the stack with ./src mounted for live reload" }
 explore = { cmd = "docker compose run --rm duckdb-ui", description = "DuckDB UI at localhost:4213 plus SQL shell; Ctrl+D stops" }
+report-install = { cmd = "npm ci", cwd = "report", inputs = ["report/package-lock.json"], outputs = ["report/node_modules/.package-lock.json"] }
+browser-install = "playwright install chromium-headless-shell"
+report = { cmd = "docker compose cp code-location:/var/lib/platform/report_data.parquet report/report_data.parquet && cd report && npm run sources && npm run dev -- --port 3001", depends-on = ["report-install"], env = { EVIDENCE_VAR__report_data = "$PIXI_PROJECT_ROOT/report/report_data.parquet" }, description = "Report dev server at localhost:3001 on the stack's latest export" }
+test = { cmd = "pytest", depends-on = ["report-install", "browser-install"], description = "Run all tests, including the report's browser tests" }
 
 [tool.dg]
 directory_type = "project"
