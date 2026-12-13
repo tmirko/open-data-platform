@@ -13,7 +13,7 @@ from playwright.sync_api import Page, expect
 
 REPORT = Path(__file__).parents[1] / "report"
 
-# Tyrol's A1 medians: October 100, November 500, both months together 400.
+# Tyrol's A1 medians: October 100, November 500, both months together 450.
 FIXTURE = """
 select month::date as month, network_operator, state_key, federal_state, download_mbit, upload_mbit, ping_ms
 from (values
