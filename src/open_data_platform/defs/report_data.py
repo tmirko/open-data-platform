@@ -32,9 +32,3 @@ def report_data() -> dg.MaterializeResult:
     output = Path(os.environ["REPORT_DATA_PATH"])
     rows = export_report_data(os.environ["WAREHOUSE_PATH"], output)
     return dg.MaterializeResult(metadata={"rows": rows, "size_bytes": output.stat().st_size})
-
-
-# Dagster's default automation sensor starts stopped; this one runs as soon as the code location loads.
-report_data_automation = dg.AutomationConditionSensorDefinition(
-    "report_data_automation", target=[report_data], default_status=dg.DefaultSensorStatus.RUNNING
-)
