@@ -10,7 +10,7 @@ attributes:
     - build
     - --vars:
         month: "{{ partition_key }}"
-  translation: "{{ (spec.replace_attributes(partitions_def=monthly_partitions) if 'monthly' in node.tags else spec).replace_attributes(automation_condition=eager_view if node.config.materialized == 'view' else eager) }}"
+  translation: "{{ spec.replace_attributes(partitions_def=monthly_partitions) if 'monthly' in node.tags else spec }}"
   # dbt views hold no data of their own (ADR-0003).
   translation_settings:
     enable_dbt_views_as_virtual_assets: true

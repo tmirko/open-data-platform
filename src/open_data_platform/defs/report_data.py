@@ -4,7 +4,7 @@ from pathlib import Path
 import dagster as dg
 import duckdb
 
-from open_data_platform.defs.warehouse.template_vars import EAGER_OVER_MONTHS
+from open_data_platform.definitions import EAGER_OVER_MONTHS
 
 QUERY = "from ifc_report__5g_tests order by month, network_operator, state_key"
 

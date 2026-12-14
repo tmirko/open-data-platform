@@ -1,11 +1,24 @@
 from pathlib import Path
 
-from dagster import Definitions, definitions, load_from_defs_folder, multiprocess_executor
+from dagster import AssetSpec, AutomationCondition, Definitions, definitions, load_from_defs_folder, multiprocess_executor
+
+# Automation (ADR-0003): eager, looking through virtual assets (dbt views) to what they read, but only once the
+# assets it reads directly exist, since looking through a view does not create it.
+EAGER = AutomationCondition.eager().resolve_through_virtual() & ~AutomationCondition.any_deps_missing()
+# For unpartitioned assets over monthly ones (views, the report export): runs without waiting for every month to exist.
+EAGER_OVER_MONTHS = AutomationCondition.eager().without(~AutomationCondition.any_deps_missing()).resolve_through_virtual()
+
+
+def with_default_automation(spec: AssetSpec) -> AssetSpec:
+    """Every asset's automation unless it sets its own."""
+    if spec.automation_condition is not None:
+        return spec
+    return spec.replace_attributes(automation_condition=EAGER_OVER_MONTHS if spec.is_virtual else EAGER)
 
 
 @definitions
 def defs():
     return Definitions.merge(
-        load_from_defs_folder(path_within_project=Path(__file__).parent),
+        load_from_defs_folder(path_within_project=Path(__file__).parent).map_resolved_asset_specs(func=with_default_automation),
         Definitions(executor=multiprocess_executor.configured({"max_concurrent": 1})),
     )
