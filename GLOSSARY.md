@@ -80,5 +80,5 @@ The network operator with the highest median 5G download in a federal state over
 _Avoid_: Fastest provider, winner, best network
 
 **Undecided state**:
-A federal state with no fastest network for a reporting range, because at least one network operator's cell there is a low-count cell.
+A federal state with no fastest network for a reporting range, because at least one network operator's cell there is a low-count cell, or the highest medians are exactly equal.
 _Avoid_: Tie, no data

@@ -69,8 +69,9 @@ from selected
 
 ```sql cells
 -- Medians over all the range's 5G tests, never combined monthly medians (ADR-0002).
--- Every federal state x network operator in the data gets a row, so a cell with no tests in the range still shows as low-count.
+-- Every federal state x network operator gets a row, so a cell with no tests in the range still shows as low-count.
 select
+    state_key,
     federal_state,
     network_operator,
     median(download_mbit) as median_download_mbit,
@@ -79,17 +80,43 @@ select
     count(month) as test_count,
     -- A low-count cell has fewer than 100 5G tests (GLOSSARY.md; the threshold issue #6 set for the warehouse).
     case when count(month) < 100 then 'Low count' else '' end as low_count
-from (select distinct federal_state, network_operator from report.tests_5g)
+from (select distinct state_key, federal_state from report.tests_5g)
+cross join (select distinct network_operator from report.tests_5g)
 left join (
     select t.*
     from report.tests_5g t, ${range} r
     where t.month between r.start_month and r.end_month
-) using (federal_state, network_operator)
+) using (state_key, federal_state, network_operator)
 group by all
 order by federal_state, network_operator
 ```
 
+```sql fastest
+-- The fastest network per federal state is the network operator with the highest median download. The state is undecided
+-- if any of the three network operators has a low-count cell there (or none at all), or the top medians are exactly equal.
+with ranked as (
+    select
+        state_key,
+        count(*) filter (where low_count = '') as counted_operators,
+        list(median_download_mbit order by median_download_mbit desc) as medians,
+        list(network_operator order by median_download_mbit desc) as ranking
+    from ${cells}
+    group by state_key
+),
+decided as (
+    select state_key, ranking[1] as fastest_network, ranking[2] as runner_up, medians[1] - medians[2] as margin_mbit
+    from ranked
+    where counted_operators = 3 and medians[1] > medians[2]
+)
+select c.state_key, c.network_operator, c.median_download_mbit, c.test_count, c.low_count, d.fastest_network, d.runner_up, d.margin_mbit
+from ${cells} c
+left join decided d using (state_key)
+order by c.state_key, c.median_download_mbit desc nulls last, c.network_operator
+```
+
 ## <Value data={range} column=label/>
+
+<FastestNetworkMap data={fastest}/>
 
 <DataTable data={cells} rows=all>
     <Column id=federal_state title="Federal state"/>
