@@ -6,14 +6,14 @@ import pytest
 from open_data_platform.defs.report_data import export_report_data
 
 
-def warehouse_with(path, *facts):
+def warehouse_with(path, *rows):
     """A warehouse whose report interface view holds the given (month, network_operator, state_key, federal_state, download, upload, ping) rows."""
     with duckdb.connect(str(path)) as con:
         con.execute(
             "create table ifc_report__5g_tests (month date, network_operator varchar, state_key integer, federal_state varchar,"
             " download_mbit double, upload_mbit double, ping_ms double)"
         )
-        con.executemany("insert into ifc_report__5g_tests values (?, ?, ?, ?, ?, ?, ?)", facts)
+        con.executemany("insert into ifc_report__5g_tests values (?, ?, ?, ?, ?, ?, ?)", rows)
     return str(path)
 
 

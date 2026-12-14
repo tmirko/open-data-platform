@@ -27,7 +27,7 @@ More than 10 speed tests of one technology from one device group on one UTC day,
 _Avoid_: Loop, spam
 
 **Counted test**:
-A speed test that counts towards results: any test except those beyond a test burst's first 10.
+A speed test that counts towards results: not an implausible test, not from a demo SIM, and not beyond a test burst's first 10.
 _Avoid_: Valid test, clean test
 
 **Device group**:

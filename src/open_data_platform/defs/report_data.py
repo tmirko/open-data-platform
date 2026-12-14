@@ -4,6 +4,8 @@ from pathlib import Path
 import dagster as dg
 import duckdb
 
+from open_data_platform.defs.warehouse.template_vars import EAGER_OVER_MONTHS
+
 QUERY = "from ifc_report__5g_tests order by month, network_operator, state_key"
 
 
@@ -16,8 +18,8 @@ def export_report_data(warehouse: str, output: Path) -> int:
 
 @dg.asset(
     deps=["ifc_report__5g_tests"],
-    # Eager, but without waiting for every month of the fact to exist (ADR-0003).
-    automation_condition=dg.AutomationCondition.eager().without(~dg.AutomationCondition.any_deps_missing()).resolve_through_virtual(),
+    # Once the interface view exists (ADR-0003).
+    automation_condition=EAGER_OVER_MONTHS & ~dg.AutomationCondition.any_deps_missing(),
 )
 def report_data() -> dg.MaterializeResult:
     """Every counted 5G test with its network operator, federal state and month: the report's only data (ADR-0002)."""

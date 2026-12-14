@@ -5,6 +5,7 @@ Every asset runs on `AutomationCondition.eager().resolve_through_virtual()` inst
 Consequences we accept:
 
 - Virtual assets are a Dagster preview feature; an API change there touches every automation condition.
+- Looking through a view does not create it, so an asset also waits until the assets it reads directly exist. Views and the report export, being unpartitioned over monthly assets, do not wait for every month; a new view is first built after the next fact update, and the export only after that.
 - Eager only targets the latest monthly partition; older months are backfilled by hand.
 - `raw/speed_tests` is fetched once when its month's partition appears. If RTR has not yet published that export, the run fails and eager does not retry: the month stays missing until backfilled.
 - Eager can queue several runs at once; they still execute one at a time (ADR-0001).
