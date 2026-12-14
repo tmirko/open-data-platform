@@ -19,7 +19,7 @@ def export_report_data(warehouse: str, output: Path) -> int:
 @dg.asset(
     deps=["ifc_report__5g_tests"],
     # Once the interface view exists (ADR-0003).
-    automation_condition=EAGER_OVER_MONTHS & ~dg.AutomationCondition.any_deps_missing(),
+    automation_condition=(EAGER_OVER_MONTHS & ~dg.AutomationCondition.any_deps_missing()).with_label("eager_over_months_once_view_exists"),
 )
 def report_data() -> dg.MaterializeResult:
     """Every counted 5G test with its network operator, federal state and month: the report's only data (ADR-0002)."""

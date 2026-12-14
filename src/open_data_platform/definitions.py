@@ -4,9 +4,11 @@ from dagster import AssetSpec, AutomationCondition, Definitions, definitions, lo
 
 # Automation (ADR-0003): eager, looking through virtual assets (dbt views) to what they read, but only once the
 # assets it reads directly exist, since looking through a view does not create it.
-EAGER = AutomationCondition.eager().resolve_through_virtual() & ~AutomationCondition.any_deps_missing()
+EAGER = (AutomationCondition.eager().resolve_through_virtual() & ~AutomationCondition.any_deps_missing()).with_label("eager")
 # For unpartitioned assets over monthly ones (views, the report export): runs without waiting for every month to exist.
-EAGER_OVER_MONTHS = AutomationCondition.eager().without(~AutomationCondition.any_deps_missing()).resolve_through_virtual()
+EAGER_OVER_MONTHS = (
+    AutomationCondition.eager().without(~AutomationCondition.any_deps_missing()).resolve_through_virtual().with_label("eager_over_months")
+)
 
 
 def with_default_automation(spec: AssetSpec) -> AssetSpec:
