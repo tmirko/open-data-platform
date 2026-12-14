@@ -76,7 +76,9 @@ def search(page: Page, dropdown: str, text: str):
 
 def choose(page: Page, dropdown: str, option: str):
     search(page, dropdown, option)
-    page.get_by_role("option", name=option, exact=True).click()
+    # A closed dropdown's options can linger, so look only in this dropdown's list.
+    options = page.locator("[data-cmdk-root]").filter(has=page.get_by_placeholder(dropdown))
+    options.get_by_role("option", name=option, exact=True).click()
 
 
 def test_page_shows_the_latest_month_by_default(page: Page, report_url):
@@ -129,6 +131,17 @@ def test_multi_month_median_is_over_all_its_tests(page: Page, report_url):
     expect(row(page, "Tyrol", "A1").get_by_role("cell").nth(2)).to_have_text("450.0")
 
 
+def test_custom_range_can_be_a_single_earlier_month(page: Page, report_url):
+    open_report(page, report_url)
+
+    choose(page, "Reporting range", "Custom range")
+    choose(page, "From", "October 2026")
+    choose(page, "To", "October 2026")
+
+    expect(page.get_by_role("heading", name="October 2026", exact=True)).to_be_visible()
+    expect(row(page, "Tyrol", "A1").get_by_role("cell").nth(2)).to_have_text("100.0")
+
+
 def test_table_marks_low_count_cells_for_the_range(page: Page, report_url):
     open_report(page, report_url)
 
@@ -139,6 +152,15 @@ def test_table_marks_low_count_cells_for_the_range(page: Page, report_url):
 
     expect(row(page, "Salzburg", "Magenta").get_by_role("cell").nth(5)).to_have_text("120")
     expect(row(page, "Salzburg", "Magenta")).not_to_contain_text("Low count")
+    expect(row(page, "Tyrol", "A1")).to_contain_text("Low count")
+
+
+def test_table_keeps_cells_without_tests_in_the_range_as_low_count(page: Page, report_url):
+    open_report(page, report_url)
+
+    choose(page, "Reporting range", "2025")
+
+    expect(row(page, "Tyrol", "A1").get_by_role("cell").nth(5)).to_have_text("0")
     expect(row(page, "Tyrol", "A1")).to_contain_text("Low count")
 
 

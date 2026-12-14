@@ -51,7 +51,7 @@ select 'custom', 'Custom range', null, null, 10001
 </span>
 
 ```sql range
-with r as (
+with selected as (
     select
         coalesce(start_month, least('${inputs.from.value}', '${inputs.to.value}')::date) as start_month,
         coalesce(end_month, greatest('${inputs.from.value}', '${inputs.to.value}')::date) as end_month
@@ -64,22 +64,27 @@ select
         when start_month = end_month then strftime(start_month, '%B %Y')
         else strftime(start_month, '%B %Y') || ' – ' || strftime(end_month, '%B %Y')
     end as label
-from r
+from selected
 ```
 
 ```sql cells
 -- Medians over all the range's 5G tests, never combined monthly medians (ADR-0002).
+-- Every federal state x network operator in the data gets a row, so a cell with no tests in the range still shows as low-count.
 select
     federal_state,
     network_operator,
     median(download_mbit) as median_download_mbit,
     median(upload_mbit) as median_upload_mbit,
     median(ping_ms) as median_ping_ms,
-    count(*) as test_count,
+    count(month) as test_count,
     -- A low-count cell has fewer than 100 5G tests (GLOSSARY.md; the threshold issue #6 set for the warehouse).
-    case when count(*) < 100 then 'Low count' else '' end as low_count
-from report.tests_5g, ${range} r
-where month between r.start_month and r.end_month
+    case when count(month) < 100 then 'Low count' else '' end as low_count
+from (select distinct federal_state, network_operator from report.tests_5g)
+left join (
+    select t.*
+    from report.tests_5g t, ${range} r
+    where t.month between r.start_month and r.end_month
+) using (federal_state, network_operator)
 group by all
 order by federal_state, network_operator
 ```
