@@ -82,13 +82,21 @@ services:
     build: .
     profiles: [explore]
     init: true
-    # The UI server binds loopback only (no bind-address setting); host networking exposes it.
-    network_mode: host
+    # The UI server binds ::1 only (no bind-address setting), so a node relay exposes it.
+    # Not host networking: WSL mirrored mode never refuses closed loopback ports,
+    # which hangs the UI's "already running?" probe of 4213 before it starts.
+    ports:
+      - '127.0.0.1:4213:4214'
     volumes:
       - platform-state:/var/lib/platform:ro
     # conda-forge's duckdb-cli cannot autoinstall extensions, so install ui explicitly.
     # Attach read-only rather than -readonly: that flag also blocks the UI's own state database.
-    command: [sh, -c, 'exec pixi run duckdb -cmd "install ui from core" -cmd "attach ''$$WAREHOUSE_PATH'' as warehouse (read_only); use warehouse" -ui']
+    command:
+      - sh
+      - -c
+      - |
+        pixi run node -e "const n=require('net');n.createServer(c=>{const u=n.connect(4213,'::1');c.pipe(u).pipe(c);c.on('error',()=>u.destroy());u.on('error',()=>c.destroy())}).listen(4214)" &
+        exec pixi run duckdb -cmd "install ui from core" -cmd "attach '$$WAREHOUSE_PATH' as warehouse (read_only); use warehouse" -ui
 
 networks:
   backend:
