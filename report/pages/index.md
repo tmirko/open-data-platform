@@ -3,24 +3,88 @@ title: 5G speed by federal state and network operator
 ---
 
 ```sql months
-select min(month) as first_month, max(month) as latest_month from report.tests_5g
+select distinct month, month::varchar as value, strftime(month, '%B %Y') as label
+from report.tests_5g
+```
+
+```sql bounds
+select min(month) as first_month, max(month) as latest_month from ${months}
+```
+
+```sql presets
+-- Reporting ranges of whole months; each calendar year is clamped to the data, so a partial year gets its month span in the label.
+with bounds as (select * from ${bounds}),
+years as (
+    select year(month) as yr, min(month) as start_month, max(month) as end_month
+    from ${months}
+    group by all
+)
+select 'latest' as value, 'Latest month' as label, latest_month as start_month, latest_month as end_month, 0 as sort
+from bounds
+union all
+select 'last12', 'Last 12 months', greatest(first_month, (latest_month - interval 11 month)::date), latest_month, 1
+from bounds
+union all
+select
+    yr::varchar,
+    yr::varchar || case
+        when month(start_month) = 1 and month(end_month) = 12 then ''
+        when start_month = end_month then ' (' || strftime(start_month, '%b') || ')'
+        else ' (' || strftime(start_month, '%b') || '–' || strftime(end_month, '%b') || ')'
+    end,
+    start_month,
+    end_month,
+    yr
+from years
+union all
+select 'all', 'All time', first_month, latest_month, 10000 from bounds
+union all
+select 'custom', 'Custom range', null, null, 10001
+```
+
+<Dropdown name=preset data={presets} value=value label=label order=sort title="Reporting range" defaultValue="latest"/>
+
+<!-- Mounted even when hidden, so the range query always has its inputs. -->
+<span hidden={inputs.preset.value !== 'custom'}>
+<Dropdown name=from data={months} value=value label=label order=month title="From"/>
+<Dropdown name=to data={months} value=value label=label order="month desc" title="To"/>
+</span>
+
+```sql range
+with r as (
+    select
+        coalesce(start_month, least('${inputs.from.value}', '${inputs.to.value}')::date) as start_month,
+        coalesce(end_month, greatest('${inputs.from.value}', '${inputs.to.value}')::date) as end_month
+    from ${presets}
+    where value = '${inputs.preset.value}'
+)
+select
+    *,
+    case
+        when start_month = end_month then strftime(start_month, '%B %Y')
+        else strftime(start_month, '%B %Y') || ' – ' || strftime(end_month, '%B %Y')
+    end as label
+from r
 ```
 
 ```sql cells
+-- Medians over all the range's 5G tests, never combined monthly medians (ADR-0002).
 select
     federal_state,
     network_operator,
     median(download_mbit) as median_download_mbit,
     median(upload_mbit) as median_upload_mbit,
     median(ping_ms) as median_ping_ms,
-    count(*) as test_count
-from report.tests_5g
-where month = (select max(month) from report.tests_5g)
+    count(*) as test_count,
+    -- A low-count cell has fewer than 100 5G tests (GLOSSARY.md; the threshold issue #6 set for the warehouse).
+    case when count(*) < 100 then 'Low count' else '' end as low_count
+from report.tests_5g, ${range} r
+where month between r.start_month and r.end_month
 group by all
 order by federal_state, network_operator
 ```
 
-## <Value data={months} column=latest_month fmt="mmmm yyyy"/>
+## <Value data={range} column=label/>
 
 <DataTable data={cells} rows=all>
     <Column id=federal_state title="Federal state"/>
@@ -29,11 +93,12 @@ order by federal_state, network_operator
     <Column id=median_upload_mbit title="Median upload (Mbit/s)" fmt="0.0"/>
     <Column id=median_ping_ms title="Median ping (ms)" fmt="0.0"/>
     <Column id=test_count title="5G tests" fmt="#,##0"/>
+    <Column id=low_count title="Note"/>
 </DataTable>
 
 <footer>
 
-Data: <Value data={months} column=first_month fmt="mmmm yyyy"/> – <Value data={months} column=latest_month fmt="mmmm yyyy"/>
+Data: <Value data={bounds} column=first_month fmt="mmmm yyyy"/> – <Value data={bounds} column=latest_month fmt="mmmm yyyy"/>
 Speed tests from [RTR-Netztest](https://www.netztest.at/) open data, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 Federal-state boundaries from [Statistik Austria](https://www.statistik.at/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
