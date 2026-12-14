@@ -2,10 +2,6 @@ name: open_data_platform
 version: "1.0"
 profile: open_data_platform
 
-vars:
-  # Cells with fewer 5G tests are flagged in the 5G aggregate (see issue #6 for the evidence).
-  min_test_count: 100
-
 flags:
   # Skip a test touching models not being built (or upstream of them), e.g. fact tests when building just the seeds.
   indirect_selection: buildable

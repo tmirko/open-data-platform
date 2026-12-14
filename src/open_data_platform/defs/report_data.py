@@ -4,15 +4,7 @@ from pathlib import Path
 import dagster as dg
 import duckdb
 
-# Counted 5G tests, as in the 5G aggregate (agg_5g_network_state_month), with only the columns the report reads.
-QUERY = """
-select f.month, n.network_operator, f.state_key, s.federal_state, f.download_mbit, f.upload_mbit, f.ping_ms
-from fct_speed_tests as f
-join dim_networks as n using (asn)
-join dim_federal_states as s using (state_key)
-where f.cat_technology = '5G' and not f.exceeds_burst_cap
-order by f.month, n.network_operator, f.state_key
-"""
+QUERY = "from ifc_report__5g_tests order by month, network_operator, state_key"
 
 
 def export_report_data(warehouse: str, output: Path) -> int:
@@ -23,9 +15,9 @@ def export_report_data(warehouse: str, output: Path) -> int:
 
 
 @dg.asset(
-    deps=["fct_speed_tests"],
-    # Eager, but without waiting for every month of the fact to exist.
-    automation_condition=dg.AutomationCondition.eager().without(~dg.AutomationCondition.any_deps_missing()),
+    deps=["ifc_report__5g_tests"],
+    # Eager, but without waiting for every month of the fact to exist (ADR-0003).
+    automation_condition=dg.AutomationCondition.eager().without(~dg.AutomationCondition.any_deps_missing()).resolve_through_virtual(),
 )
 def report_data() -> dg.MaterializeResult:
     """Every counted 5G test with its network operator, federal state and month: the report's only data (ADR-0002)."""

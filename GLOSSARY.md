@@ -26,6 +26,10 @@ A SIM on code 232-09 ("PWS-Demo"), used by an apparent A1 lab setup rather than 
 More than 10 speed tests of one technology from one device group on one UTC day, e.g. from an automated rig, drive test or campaign. Only a burst's first 10 tests count towards results.
 _Avoid_: Loop, spam
 
+**Counted test**:
+A speed test that counts towards results: any test except those beyond a test burst's first 10.
+_Avoid_: Valid test, clean test
+
 **Device group**:
 All speed tests from one municipality, SIM code, ASN and device model; the closest stand-in for a single device, since the export has no stable device identifier. Can merge several real users of the same model in one place.
 _Avoid_: Device

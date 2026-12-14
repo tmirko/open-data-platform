@@ -9,7 +9,7 @@ from pathlib import Path
 import dagster as dg
 import duckdb
 
-from open_data_platform.defs.warehouse.template_vars import MONTHLY
+from open_data_platform.defs.warehouse.template_vars import EAGER, MONTHLY
 
 EXPORT_URL = "https://www.netztest.at/RMBTStatisticServer/export/{name}.zip"
 
@@ -46,7 +46,8 @@ def load_month(warehouse: str, csv_path: Path, month: date) -> int:
     return rows
 
 
-@dg.asset(key_prefix="raw", partitions_def=MONTHLY)
+# Eager fetches each new month once; if RTR has not published it yet, the month stays missing until backfilled (ADR-0003).
+@dg.asset(key_prefix="raw", partitions_def=MONTHLY, automation_condition=EAGER)
 def speed_tests(context: dg.AssetExecutionContext) -> dg.MaterializeResult:
     """Every RTR-Netztest speed test of the month, as published in the monthly open-data export."""
     month = context.partition_key
