@@ -8,20 +8,17 @@ if [[ ! -f $1 ]]; then
     exit 1
 fi
 export EVIDENCE_VAR__report_data=$(realpath "$1")
-remote=${2:-origin}
-url=$(git remote get-url "$remote" 2>/dev/null || realpath -e "$remote" 2>/dev/null || echo "$remote")
+build=$(dirname "$0")/build
 
-cd "$(dirname "$0")"
 # Evidence copies its output over build/ without clearing it, so stale files would be published too.
-rm -rf build
-npm run sources
-npm run build
+rm -rf "$build"
+(cd "$(dirname "$0")" && npm run sources && npm run build)
 # Without it, GitHub Pages' Jekyll drops the _app directory holding the report's code.
-touch build/.nojekyll
+touch "$build/.nojekyll"
 
-# gh-pages holds only the latest build, so it is a fresh single commit each time.
-git -C build init -q -b gh-pages
-git -C build add -A
-git -C build commit -q -m "Publish report"
-git -C build push -q -f "$url" gh-pages
-rm -rf build/.git
+# gh-pages holds only the latest build: a parentless commit made through a throwaway index, so the
+# working tree is untouched, and pushed with this repo's own remote config (push URL, relative paths).
+export GIT_INDEX_FILE=$(mktemp -d)/index
+git --work-tree="$build" add -A -f
+commit=$(git commit-tree "$(git write-tree)" -m "Publish report")
+git push -q -f "${2:-origin}" "$commit:refs/heads/gh-pages"
