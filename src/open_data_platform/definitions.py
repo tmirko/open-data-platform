@@ -12,8 +12,8 @@ EAGER_OVER_MONTHS = (
 
 
 def with_default_automation(spec: AssetSpec) -> AssetSpec:
-    """Every asset's automation unless it sets its own."""
-    if spec.automation_condition is not None:
+    """Every asset's automation unless it sets its own or is tagged to run by hand."""
+    if spec.automation_condition is not None or spec.tags.get("automation") == "manual":
         return spec
     return spec.replace_attributes(automation_condition=EAGER_OVER_MONTHS if spec.is_virtual else EAGER)
 

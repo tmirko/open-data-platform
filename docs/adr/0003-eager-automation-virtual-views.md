@@ -9,6 +9,7 @@ Consequences we accept:
 - Eager only targets the latest monthly partition; older months are backfilled by hand.
 - `raw/speed_tests` is fetched once when its month's partition appears. If RTR has not yet published that export, the run fails and eager does not retry: the month stays missing until backfilled.
 - Eager can queue several runs at once; they still execute one at a time (ADR-0001).
+- `publish_report` is the one exception: tagged `automation: manual`, it is materialized by hand from the Dagster UI or `pixi run publish`, so nothing reaches the public site without a look at the month first.
 
 ## Considered Options
 

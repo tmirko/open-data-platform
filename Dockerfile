@@ -15,6 +15,8 @@ COPY --chown=platform:platform pyproject.toml pixi.lock ./
 RUN pixi install --locked && rm -rf /home/platform/.cache
 COPY --chown=platform:platform dbt ./dbt
 COPY --chown=platform:platform src ./src
+COPY --chown=platform:platform report ./report
+RUN pixi run report-install && rm -rf /home/platform/.npm
 # Parse the dbt project into the component state that runs and the code location load.
 RUN pixi run dg utils refresh-defs-state
 COPY --chown=platform:platform config /opt/dagster

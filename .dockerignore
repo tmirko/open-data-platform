@@ -5,4 +5,10 @@
 dbt/target
 dbt/logs
 **/.local_defs_state
-report
+report/node_modules
+report/build
+report/.evidence/template
+report/.evidence/meta
+report/.svelte-kit
+report/static/data
+report/report_data.parquet

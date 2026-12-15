@@ -8,6 +8,8 @@ x-application: &application
   environment:
     DAGSTER_HOME: /opt/dagster
     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+    # Optional: only the publish_report asset needs it.
+    GITHUB_TOKEN: ${GITHUB_TOKEN:-}
   volumes:
     - platform-state:/var/lib/platform
   networks:

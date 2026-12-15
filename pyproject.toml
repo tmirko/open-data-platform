@@ -26,6 +26,8 @@ playwright-python = "1.60.*"
 # Shared libraries Playwright's Chromium needs that a bare WSL/Debian lacks.
 libgbm = ">=1.1.2,<2"
 alsa-lib = ">=1.2.16.1,<2"
+# For the publish_report asset, which pushes the report's build to gh-pages from inside the image.
+git = ">=2.56.1,<3"
 
 [tool.pixi.activation.env]
 PYTHONPATH = "$PIXI_PROJECT_ROOT/src"
@@ -38,7 +40,7 @@ report-install = { cmd = "npm ci", cwd = "report", inputs = ["report/package-loc
 browser-install = "playwright install chromium-headless-shell"
 report-data = { cmd = "docker compose cp code-location:/var/lib/platform/report_data.parquet report/report_data.parquet", description = "Copy the stack's latest report data export to report/report_data.parquet" }
 report = { cmd = "npm run sources && npm run dev -- --port 3001", cwd = "report", depends-on = ["report-install", "report-data"], env = { EVIDENCE_VAR__report_data = "$PIXI_PROJECT_ROOT/report/report_data.parquet" }, description = "Report dev server at localhost:3001/open-data-platform/ on the stack's latest export" }
-publish = { cmd = "report/publish.sh report/report_data.parquet", depends-on = ["report-install", "report-data"], description = "Run by hand after a monthly run: build the report on the stack's latest export and force-push it to origin's gh-pages branch; GitHub Pages must be set to serve gh-pages (root). Fails without pushing if there is no export" }
+publish = { cmd = "docker compose exec code-location pixi run dagster asset materialize -m open_data_platform.definitions --select publish_report", description = "Materialize the publish_report asset in the running stack: build the report on the latest export and force-push it to gh-pages (needs GITHUB_TOKEN in .env)" }
 test = { cmd = "pytest", depends-on = ["report-install", "browser-install"], description = "Run all tests, including the report's browser tests" }
 
 [tool.dg]

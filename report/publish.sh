@@ -18,6 +18,11 @@ touch "$build/.nojekyll"
 
 # gh-pages holds only the latest build: a parentless commit made through a throwaway index, so the
 # working tree is untouched, and pushed with this repo's own remote config (push URL, relative paths).
+# Outside a repo (the Dagster image has no .git), a throwaway one holds the commit; pass a remote URL there.
+if ! git rev-parse --git-dir >/dev/null 2>&1; then
+    export GIT_DIR=$(mktemp -d)
+    git init -q --bare
+fi
 export GIT_INDEX_FILE=$(mktemp -d)/index
 git --work-tree="$build" add -A -f
 commit=$(git commit-tree "$(git write-tree)" -m "Publish report")
