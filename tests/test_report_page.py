@@ -73,10 +73,13 @@ def report_url(tmp_path_factory):
     env = {**os.environ, "EVIDENCE_VAR__report_data": str(data)}
     for script in ("sources", "build"):
         subprocess.run(["npm", "run", script], cwd=REPORT, env=env, check=True, capture_output=True)
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=REPORT / "build")
+    # Served under the configured basePath, as on GitHub Pages.
+    root = tmp_path_factory.mktemp("site")
+    (root / "open-data-platform").symlink_to(REPORT / "build")
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=root)
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{server.server_port}/"
+    yield f"http://127.0.0.1:{server.server_port}/open-data-platform/"
     server.shutdown()
 
 

@@ -3,3 +3,6 @@ plugins:
     "@evidence-dev/core-components": {}
   datasources:
     "@evidence-dev/duckdb": {}
+deployment:
+  # GitHub Pages serves this repo's gh-pages branch at https://<owner>.github.io/open-data-platform/.
+  basePath: /open-data-platform
