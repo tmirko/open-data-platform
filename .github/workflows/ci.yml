@@ -6,12 +6,13 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Playwright 1.60 (pinned by nodejs 22) has no Chromium build for ubuntu-latest (26.04).
+    runs-on: ubuntu-24.04
     env:
       # dbt's profile needs a path to load; nothing is written there.
       WAREHOUSE_PATH: /tmp/warehouse.duckdb
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: prefix-dev/setup-pixi@v0.9.0
         with:
           cache: true
