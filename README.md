@@ -10,23 +10,14 @@ Which mobile network has the fastest 5G in each Austrian federal state? An autom
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    rtr[RTR-Netztest<br>monthly export] --> raw[Dagster<br>raw speed tests]
-    raw --> stg[dbt staging]
-    stg --> fct[dbt fact]
-    fct --> ifc[dbt interface view]
-    ifc --> pq[Parquet export]
-    pq --> ev[Evidence report<br>DuckDB-WASM]
-    ev --> gh[GitHub Pages]
-```
+RTR-Netztest monthly export → Dagster raw speed tests → dbt staging → dbt fact → dbt interface view → Parquet export → Evidence report (DuckDB-WASM) → GitHub Pages
 
 **Stack:** Dagster · dbt · DuckDB · Postgres (Dagster metadata) · Evidence · Docker Compose · pixi · pytest + Playwright
 
 ## Engineering highlights
 
 - **Orchestration:** Dagster with monthly partitions and eager automation; a new month flows from raw to report with no schedules ([ADR-0003](docs/adr/0003-eager-automation-virtual-views.md)).
-- **Modelling:** dbt layers staging → fact → `ifc_` interface view, with seeds mapping each test's ASN to its carrying network.
+- **Modelling:** dbt layers staging → fact → interface view, with seeds mapping each test's ASN to its carrying network.
 - **Data quality:** only [counted tests](GLOSSARY.md#speed-tests) count: implausible tests and demo SIMs are dropped, test bursts are capped at 10 per device group, and cells under 100 tests are flagged as low-count.
 - **Exact medians for any month range:** the report ships counted test rows as Parquet and computes medians in the browser with DuckDB-WASM ([ADR-0002](docs/adr/0002-range-medians-from-test-rows.md)).
 
