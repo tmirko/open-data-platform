@@ -2,6 +2,38 @@
 title: 5G speed by federal state and network operator
 ---
 
+<Dropdown name=preset data={presets} value=value label=label order=sort title="Reporting range" defaultValue="latest"/>
+
+<!-- Mounted even when hidden, so the range query always has its inputs. -->
+<span hidden={inputs.preset.value !== 'custom'}>
+<Dropdown name=from data={months} value=value label=label order=month title="From"/>
+<Dropdown name=to data={months} value=value label=label order="month desc" title="To"/>
+</span>
+
+## <Value data={range} column=label/>
+
+<FastestNetworkMap data={fastest}/>
+
+<DataTable data={cells} rows=all>
+    <Column id=federal_state title="Federal state"/>
+    <Column id=network_operator title="Network operator"/>
+    <Column id=median_download_mbit title="Median download (Mbit/s)" fmt="0.0"/>
+    <Column id=median_upload_mbit title="Median upload (Mbit/s)" fmt="0.0"/>
+    <Column id=median_ping_ms title="Median ping (ms)" fmt="0.0"/>
+    <Column id=test_count title="5G tests" fmt="#,##0"/>
+    <Column id=low_count title="Note"/>
+</DataTable>
+
+<footer>
+
+Data: <Value data={bounds} column=first_month fmt="mmmm yyyy"/> – <Value data={bounds} column=latest_month fmt="mmmm yyyy"/>
+Speed tests from [RTR-Netztest](https://www.netztest.at/) open data, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Federal-state boundaries from [Statistik Austria](https://www.statistik.at/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+</footer>
+
+<!-- Page queries; Evidence runs them wherever they sit, and dev mode shows each one inline, so they come last. -->
+
 ```sql months
 select distinct month, month::varchar as value, strftime(month, '%B %Y') as label
 from report.tests_5g
@@ -41,14 +73,6 @@ select 'all', 'All time', first_month, latest_month, 10000 from bounds
 union all
 select 'custom', 'Custom range', null, null, 10001
 ```
-
-<Dropdown name=preset data={presets} value=value label=label order=sort title="Reporting range" defaultValue="latest"/>
-
-<!-- Mounted even when hidden, so the range query always has its inputs. -->
-<span hidden={inputs.preset.value !== 'custom'}>
-<Dropdown name=from data={months} value=value label=label order=month title="From"/>
-<Dropdown name=to data={months} value=value label=label order="month desc" title="To"/>
-</span>
 
 ```sql range
 with selected as (
@@ -113,25 +137,3 @@ from ${cells} c
 left join decided d using (state_key)
 order by c.state_key, c.median_download_mbit desc nulls last, c.network_operator
 ```
-
-## <Value data={range} column=label/>
-
-<FastestNetworkMap data={fastest}/>
-
-<DataTable data={cells} rows=all>
-    <Column id=federal_state title="Federal state"/>
-    <Column id=network_operator title="Network operator"/>
-    <Column id=median_download_mbit title="Median download (Mbit/s)" fmt="0.0"/>
-    <Column id=median_upload_mbit title="Median upload (Mbit/s)" fmt="0.0"/>
-    <Column id=median_ping_ms title="Median ping (ms)" fmt="0.0"/>
-    <Column id=test_count title="5G tests" fmt="#,##0"/>
-    <Column id=low_count title="Note"/>
-</DataTable>
-
-<footer>
-
-Data: <Value data={bounds} column=first_month fmt="mmmm yyyy"/> – <Value data={bounds} column=latest_month fmt="mmmm yyyy"/>
-Speed tests from [RTR-Netztest](https://www.netztest.at/) open data, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-Federal-state boundaries from [Statistik Austria](https://www.statistik.at/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-
-</footer>
