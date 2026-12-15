@@ -1,12 +1,40 @@
 import base64
 import os
+import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 import dagster as dg
 
-PUBLISH = Path(__file__).parents[3] / "report" / "publish.sh"
+REPORT = Path(__file__).parents[3] / "report"
 PAGES_REMOTE = "https://github.com/tmirko/open-data-platform.git"
+
+
+def publish(data: Path, remote: str, env: dict[str, str]) -> None:
+    """Build the report on an export and force-push the build to the remote's gh-pages branch."""
+    if not data.is_file():
+        raise FileNotFoundError(f"No report data export at {data}; materialize report_data first.")
+    env = {**env, "EVIDENCE_VAR__report_data": str(data.resolve())}
+    build = REPORT / "build"
+    # Evidence copies its output over build/ without clearing it, so stale files would be published too.
+    shutil.rmtree(build, ignore_errors=True)
+    for script in ("sources", "build"):
+        subprocess.run(["npm", "run", script], cwd=REPORT, env=env, check=True)
+    # Without it, GitHub Pages' Jekyll drops the _app directory holding the report's code.
+    (build / ".nojekyll").touch()
+
+    # gh-pages holds only the latest build: a parentless commit made in a throwaway repo.
+    with tempfile.TemporaryDirectory() as git_dir:
+        git = ["git", "--git-dir", git_dir]
+
+        def output(*args: str) -> str:
+            return subprocess.run([*git, *args], env=env, check=True, capture_output=True, text=True).stdout.strip()
+
+        output("init", "--bare")
+        output("--work-tree", str(build), "add", "-A", "-f")
+        commit = output("commit-tree", output("write-tree"), "-m", "Publish report")
+        subprocess.run([*git, "push", "-q", "-f", remote, f"{commit}:refs/heads/gh-pages"], env=env, check=True)
 
 
 @dg.asset(deps=["report_data"], tags={"automation": "manual"})
@@ -28,4 +56,4 @@ def publish_report() -> None:
         "GIT_CONFIG_VALUE_0": f"AUTHORIZATION: basic {basic}",
         **{f"GIT_{who}_{what}": value for who in ("AUTHOR", "COMMITTER") for what, value in (("NAME", "Dagster"), ("EMAIL", "dagster@localhost"))},
     }
-    subprocess.run([PUBLISH, os.environ["REPORT_DATA_PATH"], PAGES_REMOTE], env=env, check=True)
+    publish(Path(os.environ["REPORT_DATA_PATH"]), PAGES_REMOTE, env)
